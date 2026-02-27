@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin – My Shop</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; margin: 20px; }
+    input, button { font-size: 16px; padding: 8px; margin: 5px; width: 90%; max-width: 300px; }
+    button { background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background-color: #0056b3; }
+    img { margin: 10px; max-width: 150px; border-radius: 8px; }
+    .product { display: inline-block; margin: 10px; text-align: center; border: 1px solid #ddd; padding: 10px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Admin – My Shop</h1>
+  <input type="file" id="imageInput" accept="image/*"><br>
+  <input type="text" id="titleInput" placeholder="Product Title"><br>
+  <input type="text" id="descInput" placeholder="Description"><br>
+  <input type="text" id="priceInput" placeholder="Price"><br>
+  <button onclick="addProduct()">Add Product</button>
+  <hr>
+  <h2>Current Products</h2>
+  <div id="gallery"></div>
+
+  <script>
+    let products = JSON.parse(localStorage.getItem('products') || '[]');
+
+    function displayProducts() {
+      const gallery = document.getElementById('gallery');
+      gallery.innerHTML = '';
+      products.forEach((p, index) => {
+        const div = document.createElement('div');
+        div.className = 'product';
+        div.innerHTML = `
+          <img src="${p.image}"><br>
+          <strong>${p.title}</strong><br>
+          <p>${p.description}</p>
+          <p>${p.price}</p>
+          <button onclick="deleteProduct(${index})">Delete</button>
+        `;
+        gallery.appendChild(div);
+      });
+    }
+
+    function addProduct() {
+      const fileInput = document.getElementById('imageInput');
+      const title = document.getElementById('titleInput').value;
+      const desc = document.getElementById('descInput').value;
+      const price = document.getElementById('priceInput').value;
+
+      if (!fileInput.files[0] || !title || !desc || !price) {
+        alert('Please fill all fields and select an image');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        products.push({ image: e.target.result, title, description: desc, price });
+        localStorage.setItem('products', JSON.stringify(products));
+        displayProducts();
+
+        // Clear inputs
+        fileInput.value = '';
+        document.getElementById('titleInput').value = '';
+        document.getElementById('descInput').value = '';
+        document.getElementById('priceInput').value = '';
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    }
+
+    function deleteProduct(index) {
+      products.splice(index, 1);
+      localStorage.setItem('products', JSON.stringify(products));
+      displayProducts();
+    }
+
+    // Initial display
+    displayProducts();
+  </script>
+</body>
+</html>
